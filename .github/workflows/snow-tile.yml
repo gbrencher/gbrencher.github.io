@@ -114,6 +114,16 @@ jobs:
                 repository: geo-smart/deep-snow
                 ref: bcc0f928f979af2b65f3bdc984cf2a563fea96fd
 
+            - name: Check out the site's acquisition patch
+              uses: actions/checkout@v4
+              with:
+                path: website
+                sparse-checkout: scripts/patches
+                persist-credentials: false
+
+            - name: Require VV and VH for Sentinel-1 predictions
+              run: git apply website/scripts/patches/sentinel1-dual-pol.patch
+
             - uses: prefix-dev/setup-pixi@v0.9.6
               with:
                 cache: true
