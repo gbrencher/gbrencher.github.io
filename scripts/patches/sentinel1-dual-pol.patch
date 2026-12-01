@@ -1,15 +1,20 @@
 --- a/deep_snow/acquisition.py
 +++ b/deep_snow/acquisition.py
-@@ -424,7 +424,15 @@
+@@ -424,7 +424,20 @@
          raise EmptyAcquisitionError(
              f"No Sentinel-1 RTC items found in requested window {date_window}."
          )
 -    load_kwargs = {"chunks": {"x": 2048, "y": 2048}, "groupby": "sat:absolute_orbit"}
 +    required_bands = ["vv", "vh"]
-+    dual_pol_items = [item for item in items if all(band in item.assets for band in required_bands)]
++    # A STAC asset key alone does not guarantee that ODC recognizes a raster band.
++    dual_pol_items = [
++        item for item in items
++        if all(band in item.assets for band in required_bands)
++        and set(required_bands).issubset(odc.stac.extract_collection_metadata(item).all_bands)
++    ]
 +    if not dual_pol_items:
 +        raise EmptyAcquisitionError(
-+            f"None of {len(items)} Sentinel-1 RTC items have both VV and VH for window {date_window}."
++            f"None of {len(items)} Sentinel-1 RTC items have both loadable VV and VH bands for window {date_window}."
 +        )
 +    if len(dual_pol_items) < len(items):
 +        _log_detail(f"keeping {len(dual_pol_items)} of {len(items)} Sentinel-1 items with VV and VH")
@@ -17,7 +22,7 @@
      if like is not None:
          load_kwargs["like"] = like
      else:
-@@ -434,7 +442,7 @@
+@@ -434,7 +447,7 @@
  
      with warnings.catch_warnings():
          warnings.filterwarnings("ignore", category=NotGeoreferencedWarning)
@@ -26,7 +31,7 @@
      if "time" not in ds.coords or len(ds.time) == 0:
          raise EmptyAcquisitionError(
              f"Sentinel-1 RTC load returned no acquisitions for requested window {date_window}."
-@@ -457,7 +465,7 @@
+@@ -457,7 +470,7 @@
              target_date=target_date,
              selection_strategy=selection_strategy,
          )
