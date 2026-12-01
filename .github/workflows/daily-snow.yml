@@ -12,7 +12,7 @@ on:
         type: string
   push:
     branches: [main]
-    paths: ['.github/workflows/daily-snow.yml', '.github/workflows/snow-*.yml', 'scripts/*snow*.py', 'scripts/patches/sentinel1-dual-pol.patch']
+    paths: ['.github/workflows/daily-snow.yml', '.github/workflows/snow-*.yml', 'scripts/*snow*.py']
 permissions:
   contents: read
 concurrency:
