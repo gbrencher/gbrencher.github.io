@@ -1,13 +1,21 @@
 (async () => {
+  const figure = document.querySelector('.lead-map');
+  const image = figure.querySelector('img');
+  function showCartography() {
+    const galleryLink = document.querySelector('a.map-work[href="maps/seattle.html"]');
+    figure.replaceChildren(galleryLink.cloneNode(true));
+  }
+  image.addEventListener('error', showCartography, {once:true});
+  if (image.complete && !image.naturalWidth) {
+    showCartography();
+    return;
+  }
   try {
     const response = await fetch('assets/snow/latest.json', {cache:'no-cache'});
     if (!response.ok) return;
     const d = await response.json();
-    const image = new Image();
-    image.src = `assets/snow/latest.png?v=${encodeURIComponent(d.generated_at)}`;
     image.alt = `deep-snow predicted snow depth in the North Cascades for ${d.target_date}, in metres`;
     await image.decode();
-    const figure = document.querySelector('.lead-map');
     function el(tag, cls, text) {
       const node = document.createElement(tag); node.className = cls;
       if (text) node.textContent = text; return node;
@@ -78,5 +86,5 @@
       historical = {d: historicData, image: historicImage};
       show(d, image);
     } catch { console.info('April 1 map not yet available; retaining latest map.'); }
-  } catch { console.info('Snow map unavailable; retaining cartography.'); }
+  } catch { console.info('Snow map details unavailable.'); }
 })();
